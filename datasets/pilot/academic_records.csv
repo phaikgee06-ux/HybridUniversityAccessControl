@@ -1,0 +1,5 @@
+record_id,student_id,course_id,grade
+1,S00001,C001,A
+2,S00002,C002,B
+3,S00001,C003,C
+4,S00003,C001,B
