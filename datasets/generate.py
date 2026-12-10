@@ -1,4 +1,3 @@
-"""Rebuild all shared synthetic datasets with Python 3.9 or newer."""
 import csv
 import hashlib
 import random
