@@ -89,27 +89,23 @@ db = db.getSiblingDB("university_db");
     const existingView =
         db.getCollectionInfos({ name: "academic_records_view" })[0];
 
-    if (!existingView) {
-        assert.commandWorked(
+        if (!existingView) {
             db.createView(
                 "academic_records_view",
                 "academic_records",
                 pipeline
-            )
-        );
-    } else if (existingView.type === "view") {
-        assert.commandWorked(
+            );
+        } else if (existingView.type === "view") {
             db.runCommand({
                 collMod: "academic_records_view",
                 viewOn: "academic_records",
                 pipeline: pipeline
-            })
-        );
-    } else {
-        throw new Error(
-            "academic_records_view exists but is not a view."
-        );
-    }
+            });
+        } else {
+            throw new Error(
+                "academic_records_view exists but is not a view."
+            );
+        }
 
     print("Step 7.3: Role-aware view configured.");
 
