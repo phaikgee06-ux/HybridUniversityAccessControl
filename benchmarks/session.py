@@ -1,3 +1,4 @@
+"""Interactive launcher for run.py. Connection strings stay out of command history."""
 import os, sys, subprocess
 from getpass import getpass
 from pathlib import Path

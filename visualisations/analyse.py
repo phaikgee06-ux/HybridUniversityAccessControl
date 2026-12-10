@@ -1,3 +1,4 @@
+"""Summarise available observations. Coverage shows exactly what is missing."""
 from pathlib import Path
 import sys
 import pandas as pd

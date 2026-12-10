@@ -1,3 +1,4 @@
+"""One authenticated principal per run. Does not change DB contents or privileges."""
 import argparse, csv, os, time, uuid
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
