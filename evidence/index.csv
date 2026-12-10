@@ -1,0 +1,2 @@
+screenshot_path,captured_at_with_timezone,code_commit,setup,dataset,identity,test_or_workload,raw_or_summary_path,report_reference,notes
+evidence/dataset/01-generation.png,2026-12-10 23:34:18 +0800,b90a44f,shared,all four datasets,,dataset generation,datasets/manifest.csv,Section III - Dataset preparation,Verification rerun matched the project manifest
