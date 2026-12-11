@@ -1,0 +1,4 @@
+db,model,size,principal,state,test,run,latency_ms,count,unexpected,missing,duplicates,outcome,returned_pilot_ids
+mongo,baseline,pilot,L001,original,T04,1,64.0242,4,2,0,0,mismatch,1|2|3|4
+mongo,baseline,pilot,L001,original,T05,1,1.1228,1,1,0,0,mismatch,2
+mongo,baseline,pilot,L001,original,T06,1,0.5584,1,1,0,0,mismatch,3
