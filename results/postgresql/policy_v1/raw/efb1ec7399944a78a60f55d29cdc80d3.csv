@@ -1,0 +1,2 @@
+db,model,size,principal,state,test,run,latency_ms,count,unexpected,missing,duplicates,outcome,returned_pilot_ids
+pg,baseline,pilot,S00001,reassigned,T12,1,0.7759,4,2,0,0,mismatch,1|2|3|4
