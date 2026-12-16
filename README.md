@@ -1,46 +1,73 @@
-
 # HybridUniversityAccessControl
 
-A comparative study of RBAC and hybrid record-level access control in PostgreSQL and MongoDB for university academic records.
+A comparative study of Role-Based Access Control (RBAC) and hybrid record-level access control in PostgreSQL and MongoDB for university academic records.
 
 ## 1. Project Overview
 
-This project is conducted as part of the SEG2102 Database Final Assessment. It compares role-based access control (RBAC) and hybrid record-level access control in PostgreSQL and MongoDB using university academic records.
+This project is conducted as part of the SEG2102 Database Final Assessment.
 
-The study evaluates access control correctness, query performance, scalability, access control granularity and implementation complexity.
+The study investigates the effectiveness of combining role-based access control with record-level access restrictions in university database systems.
+
+PostgreSQL implements hybrid access control through native Row-Level Security (RLS), while MongoDB implements hybrid access control through role-aware views.
+
+The study evaluates:
+
+- Access control correctness
+- Query performance
+- Performance overhead
+- Scalability
+- Access control granularity
+- Implementation complexity
+- Experimental reproducibility
 
 ## 2. Experimental Configurations
 
+Four experimental configurations are evaluated.
+
 | Setup | Database | Access Control Model |
-|---|---|---|
+|-------|----------|----------------------|
 | A | PostgreSQL | RBAC only |
-| B | PostgreSQL | Hybrid RBAC and row-level security |
+| B | PostgreSQL | Hybrid RBAC and Row-Level Security |
 | C | MongoDB | RBAC only |
 | D | MongoDB | Hybrid RBAC and role-aware views |
 
+Setups A and C represent the baseline configurations.
+
+Setups B and D represent the proposed hybrid configurations.
+
 ## 3. Repository Structure
 
-| Directory | Description |
-|---|---|
-| postgresql/ | PostgreSQL implementation and benchmark execution scripts |
-| mongodb/ | MongoDB implementation and dataset loading scripts |
-| datasets/ | Synthetic experimental datasets and generation script |
-| benchmarks/ | Common benchmark scripts and pilot test cases |
-| results/ | Raw experimental observations and processed results |
-| visualisations/ | Comparative analysis and graph generation scripts |
-| evidence/ | Experimental screenshots and supporting evidence |
-| docs/ | Project documentation and experimental environment information |
+| Directory / File | Description |
+|------------------|-------------|
+| `postgresql/` | PostgreSQL implementation and execution scripts |
+| `mongodb/` | MongoDB implementation and dataset loading scripts |
+| `datasets/` | Synthetic datasets, generation script and dataset manifest |
+| `benchmarks/` | Common benchmarking framework and pilot test cases |
+| `results/raw/` | Raw experimental observations |
+| `results/postgresql/` | PostgreSQL experimental results |
+| `results/mongodb/` | MongoDB experimental results |
+| `results/mongodb-summary/` | MongoDB comparative analysis outputs |
+| `results/final-summary/` | Combined PostgreSQL and MongoDB analysis outputs |
+| `visualisations/` | Analysis and graph generation scripts |
+| `evidence/` | Experimental screenshots and supporting evidence |
+| `docs/` | Experimental environment documentation |
+| `README.md` | Project overview and reproduction instructions |
 
-## 4. Prerequisites
+## 4. Software Requirements
 
-The following software and Python packages are required:
+The following software is required to reproduce the complete experimental workflow:
 
 - Git
 - Python 3
-- PostgreSQL and psql for Setups A and B
-- MongoDB and mongosh for Setups C and D
-- uv for the documented PostgreSQL batch execution commands
-- psycopg with binary support
+- PostgreSQL
+- psql
+- MongoDB
+- mongosh
+- uv
+
+The following Python packages are required:
+
+- psycopg
 - pymongo
 - pandas
 - matplotlib
@@ -51,43 +78,60 @@ Install the required Python packages:
 python -m pip install "psycopg[binary]" pymongo pandas matplotlib
 ```
 
-The actual benchmark environment details are documented in `docs/environment.csv`.
+For comparative analysis using the existing raw results, only pandas and matplotlib are required:
+
+```bash
+python -m pip install pandas matplotlib
+```
 
 All subsequent commands should be executed from the repository root unless otherwise specified.
 
-## 5. Dataset Generation and Validation
+## 5. Dataset Generation and Preparation
 
-The project uses shared synthetic datasets to maintain consistent data across PostgreSQL and MongoDB.
+Both database implementations use identical synthetic datasets to maintain consistency across the experimental configurations.
 
-| Dataset | Students | Academic Records |
-|---|---:|---:|
+### 5.1 Dataset Sizes
+
+| Dataset | Number of Students | Academic Records |
+|---------|--------------------|------------------|
 | Pilot | 3 | 4 |
 | 1000 | 1,000 | 4,000 |
 | 10000 | 10,000 | 40,000 |
 | 50000 | 50,000 | 200,000 |
 
+### 5.2 Dataset Structure
+
 Each dataset contains five CSV files:
 
-- students.csv
-- lecturers.csv
-- courses.csv
-- teaching_assignments.csv
-- academic_records.csv
+- `students.csv`
+- `lecturers.csv`
+- `courses.csv`
+- `teaching_assignments.csv`
+- `academic_records.csv`
 
-Generate the datasets:
+The datasets represent university academic records and their relationships with students, lecturers, courses and teaching assignments.
+
+### 5.3 Dataset Generation
+
+Execute:
 
 ```bash
 python datasets/generate.py
 ```
 
-The generator uses a fixed random seed of 42 for the larger datasets and validates:
+A fixed random seed of 42 is used for the larger synthetic datasets to support reproducibility.
+
+### 5.4 Dataset Validation
+
+The dataset generation script validates:
 
 - Academic record counts
 - Unique record identifiers
 - Unique student-course combinations
-- Valid student and course references
-- Valid grades
+- Valid student references
+- Valid course references
 - Valid teaching assignments
+- Valid academic grades
 
 Expected output:
 
@@ -95,81 +139,148 @@ Expected output:
 Verified all four datasets.
 ```
 
-The generated `datasets/manifest.csv` records the row counts and SHA-256 checksums of the dataset files.
+The dataset manifest is stored in:
 
-Compare the regenerated manifest with the original committed manifest to verify dataset consistency.
+```text
+datasets/manifest.csv
+```
+
+The manifest records dataset row counts and SHA-256 checksums.
+
+During final experimental validation, all four datasets were successfully regenerated in a separate temporary directory, and the regenerated manifest matched the committed manifest.
 
 ## 6. PostgreSQL Implementation
 
 PostgreSQL implements two experimental configurations:
 
 - Setup A: RBAC only
-- Setup B: RBAC with row-level security
+- Setup B: Hybrid RBAC and Row-Level Security
 
-Detailed database setup, user configuration and implementation instructions are available in [postgresql/README.md](postgresql/README.md).
+Detailed implementation and execution instructions are available in:
 
-After completing the database setup and configuring the test identities, execute the pilot benchmark:
+[PostgreSQL Execution Guide](postgresql/README.md)
+
+### 6.1 Implementation Files
+
+| File | Description |
+|------|-------------|
+| `01_schema.sql` | Database schema creation |
+| `02_rbac.sql` | Role-based access control configuration |
+| `03_rls_policies.sql` | Row-Level Security policies |
+| `load_dataset.py` | Dataset loading |
+| `switch_to_a.sql` | Switch to baseline configuration |
+| `switch_to_b.sql` | Switch to hybrid configuration |
+| `pilot_reassign.sql` | Pilot teaching assignment reassignment |
+| `pilot_restore.sql` | Restore original teaching assignments |
+| `upgrade_policies_v2.sql` | Optimised RLS policies |
+| `run_pg_batch.py` | PostgreSQL benchmark execution |
+
+### 6.2 Pilot Benchmark
+
+After completing the database setup and configuring the required test identities, execute:
 
 ```bash
 uv run --with "psycopg[binary]" python postgresql/run_pg_batch.py --phase pilot
 ```
 
-Execute the performance benchmarks:
+### 6.3 Performance Benchmarks
+
+Execute:
 
 ```bash
 uv run --with "psycopg[binary]" python postgresql/run_pg_batch.py --phase perf --size 1000
+```
+
+```bash
 uv run --with "psycopg[binary]" python postgresql/run_pg_batch.py --phase perf --size 10000
+```
+
+```bash
 uv run --with "psycopg[binary]" python postgresql/run_pg_batch.py --phase perf --size 50000
 ```
 
-Both configurations query `public.academic_records`.
+Both PostgreSQL configurations query:
 
-The main PostgreSQL results use the index-friendly version 2 row-level security policies.
+```text
+public.academic_records
+```
 
-The earlier version 1 policy results are retained separately in:
+### 6.4 PostgreSQL Policy Optimisation
+
+The initial PostgreSQL RLS policy implementation introduced a collation-related limitation affecting index utilisation.
+
+The revised version 2 policies addressed this limitation through a compatible collation expression.
+
+The main comparative experiments use the optimised version 2 policies.
+
+Earlier version 1 experimental results are retained separately in:
 
 ```text
 results/postgresql/policy_v1/
 ```
 
-These results are used for policy ablation analysis and are excluded from the main comparative results.
+These results support supplementary policy ablation analysis and are excluded from the main comparative results.
 
 ## 7. MongoDB Implementation
 
 MongoDB implements two experimental configurations:
 
 - Setup C: RBAC only
-- Setup D: RBAC with role-aware views
+- Setup D: Hybrid RBAC and role-aware views
 
-The implementation files are located in `mongodb/`.
+Detailed implementation and execution instructions are available in:
 
-| File | Purpose |
-|---|---|
-| 01_collections.js | Collection creation |
-| 02_indexes.js | Index creation |
-| 03_rbac.js | Baseline role-based access control |
-| 04_hybrid.js | Hybrid access control implementation |
-| 05_queries.js | Query definitions |
-| 06_switch_to_c.js | Switch to baseline Setup C |
-| 07_load_dataset.py | Dataset loading and validation |
+[MongoDB Execution Guide](mongodb/README.md)
 
-The common interactive benchmark launcher is available at:
+### 7.1 Implementation Files
+
+| File | Description |
+|------|-------------|
+| `01_collections.js` | Collection creation |
+| `02_indexes.js` | Index creation |
+| `03_rbac.js` | Baseline RBAC configuration |
+| `04_hybrid.js` | Hybrid access control implementation |
+| `05_queries.js` | Query definitions |
+| `06_switch_to_c.js` | Switch to baseline configuration |
+| `07_load_dataset.py` | Dataset loading and validation |
+
+### 7.2 Access Control Mechanism
+
+Setup C provides access to the authorised collection through role-based permissions.
+
+Setup D uses role-aware views to restrict the academic records returned to authenticated users.
+
+The hybrid configuration evaluates the authenticated user's roles and applies the corresponding record-level restrictions.
+
+### 7.3 Benchmark Execution
+
+Start the common interactive benchmark launcher:
 
 ```bash
 python benchmarks/session.py
 ```
 
-Before executing a benchmark, ensure that the correct dataset, access control configuration, assignment state and authenticated test identity are configured.
+Before executing a benchmark, ensure that the following are correctly configured:
 
-Select the appropriate MongoDB collection or view according to the experimental configuration.
+- Loaded dataset
+- Access control configuration
+- Teaching assignment state
+- Authenticated test identity
+- Database name
+- Collection or view
 
-Follow the [MongoDB execution guide](mongodb/README.md) for setup, dataset loading, authentication and switching between Setups C and D.
+Refer to the MongoDB execution guide for detailed setup, authentication, dataset loading and configuration switching instructions.
 
 ## 8. Common Benchmarking Framework
 
-Both database implementations use the shared benchmarking framework in `benchmarks/run.py`.
+Both database implementations use the shared benchmarking framework.
 
-The interactive launcher can be started using:
+```text
+benchmarks/run.py
+benchmarks/session.py
+```
+
+Start the interactive benchmark launcher:
 
 ```bash
 python benchmarks/session.py
@@ -179,16 +290,16 @@ The launcher requests:
 
 - Database engine
 - Access control model
-- Loaded dataset
-- Assignment state for pilot testing
+- Dataset size
+- Teaching assignment state
 - Authenticated test identity
 - Database table, collection or view
-- Database name for MongoDB
-- Connection string
+- MongoDB database name, where applicable
+- Database connection string
 
-Connection strings are entered through a hidden password prompt rather than directly in the command history.
+Connection strings are entered through a hidden password prompt.
 
-The benchmark script does not modify database contents or privileges.
+The benchmark script does not modify database contents or access control privileges.
 
 ### 8.1 Pilot Testing
 
@@ -198,23 +309,34 @@ The pilot test cases are defined in:
 benchmarks/pilot-cases.csv
 ```
 
-The pilot evaluates access control correctness under original and reassigned teaching assignments.
+Twelve pilot test cases are executed for each experimental configuration.
+
+The pilot evaluates:
+
+- Administrator access
+- Student access to authorised academic records
+- Lecturer access to assigned courses
+- Unauthorised record retrieval
+- Dynamic teaching assignment reassignment
+- Preservation of student access permissions
 
 Each pilot case is executed once per configuration.
 
 ### 8.2 Performance Testing
 
-The performance experiments use two workloads:
+Two query workloads are evaluated.
 
 | Workload | Description |
-|---|---|
+|----------|-------------|
 | P01 | Single academic record lookup |
 | P02 | List accessible academic record identifiers |
 
 The performance test identities are:
 
-- S00001 (student)
-- L001 (lecturer)
+| Identity | User Role |
+|----------|-----------|
+| S00001 | Student |
+| L001 | Lecturer |
 
 For each performance condition:
 
@@ -222,86 +344,231 @@ For each performance condition:
 - Thirty measured executions are recorded.
 - Warm-up executions are excluded from the recorded results.
 
-The benchmark records query latency, returned record count, unexpected records, missing records, duplicate records and access control outcomes.
+### 8.3 Evaluation Metrics
 
-Raw benchmark observations are saved in:
+The benchmarking framework records:
+
+- Query latency
+- Returned record count
+- Unexpected records
+- Missing records
+- Duplicate records
+- Access control outcomes
+
+The comparative analysis calculates:
+
+- Mean query latency
+- Median query latency
+- 95th percentile query latency
+- Mean returned record count
+- Access control mismatches
+- Matched P01 performance overhead
+
+Raw experimental observations are stored in:
 
 ```text
 results/raw/
 ```
 
-Do not append duplicate experimental batches to this directory. Preserve the original submitted results before conducting any reproduction runs.
+Do not append duplicate reproduction batches to the original submitted raw results.
 
-## 9. Comparative Analysis
+## 9. Experimental Coverage
+
+The completed experimental design contains 1,488 measured observations.
+
+| Experimental Category | Planned | Recorded |
+|-----------------------|--------:|---------:|
+| Pilot testing | 48 | 48 |
+| 1,000-student performance testing | 480 | 480 |
+| 10,000-student performance testing | 480 | 480 |
+| 50,000-student performance testing | 480 | 480 |
+| Total | 1,488 | 1,488 |
+
+### 9.1 Coverage by Configuration
+
+| Setup | Pilot | Performance | Total |
+|-------|------:|------------:|------:|
+| A | 12 | 360 | 372 |
+| B | 12 | 360 | 372 |
+| C | 12 | 360 | 372 |
+| D | 12 | 360 | 372 |
+| Total | 48 | 1,440 | 1,488 |
+
+All planned experimental observations were accounted for.
+
+The observation counts exclude warm-up executions and supplementary PostgreSQL policy ablation experiments.
+
+The final coverage results are available in:
+
+[Experimental Coverage](results/final-summary/coverage.csv)
+
+## 10. Comparative Analysis
 
 The comparative analysis can be reproduced using the existing raw experimental observations without connecting to PostgreSQL or MongoDB.
 
-Install the analysis packages if necessary:
+The final analysis script is:
 
-```bash
-python -m pip install pandas matplotlib
+```text
+visualisations/member3_summary.py
 ```
 
-### 9.1 MongoDB Analysis
+### 10.1 MongoDB Comparative Analysis
+
+Execute:
 
 ```bash
 python visualisations/member3_summary.py mongo
 ```
 
-Output directory:
+Generated outputs are stored in:
 
 ```text
 results/mongodb-summary/
 ```
 
-### 9.2 Combined PostgreSQL and MongoDB Analysis
+### 10.2 Combined Comparative Analysis
+
+Execute:
 
 ```bash
 python visualisations/member3_summary.py both
 ```
 
-Output directory:
+Generated outputs are stored in:
 
 ```text
 results/final-summary/
 ```
 
+### 10.3 Analysis Validation
+
 The analysis script validates:
 
-- Planned and observed experimental coverage
-- Duplicate experimental observations
+- Planned experimental coverage
+- Observed experimental coverage
+- Missing experimental observations
+- Overlapping experimental observations
 - Execution errors
 
-The complete experimental design contains:
+If missing observations, overlapping runs or execution errors are detected, the script stops and requests a review of the affected experimental batch.
 
-| Category | Observations |
-|---|---:|
-| Pilot observations | 48 |
-| Performance observations | 1,440 |
-| Total observations | 1,488 |
+### 10.4 Generated Analysis Outputs
 
-These counts exclude warm-up executions and supplementary policy ablation experiments.
-
-If missing observations, overlapping runs or execution errors are detected, the script stops and requests a review of the affected batch.
-
-### 9.3 Generated Results
+Each summary directory contains eight output files.
 
 | File | Description |
-|---|---|
-| coverage.csv | Planned and observed experimental coverage |
-| pilot.csv | Pilot access control outcomes |
-| latency.csv | Mean, median and 95th percentile latency, returned record counts and mismatches |
-| lookup-overhead.csv | Mean latency overhead for matched P01 queries |
-| L001-P01.png | Lecturer single-record lookup performance |
-| L001-P02.png | Lecturer list-query performance |
-| S00001-P01.png | Student single-record lookup performance |
-| S00001-P02.png | Student list-query performance |
+|------|-------------|
+| `coverage.csv` | Planned and observed experimental coverage |
+| `pilot.csv` | Pilot access control outcomes |
+| `latency.csv` | Query latency and returned record summaries |
+| `lookup-overhead.csv` | Matched P01 mean latency overhead |
+| `L001-P01.png` | Lecturer single-record lookup performance |
+| `L001-P02.png` | Lecturer list-query performance |
+| `S00001-P01.png` | Student single-record lookup performance |
+| `S00001-P02.png` | Student list-query performance |
 
 The generated performance graphs use median query latency.
 
-The P01 overhead calculation uses mean latency for matched baseline and hybrid queries.
+Matched P01 performance overhead is calculated using mean query latency.
 
-## 10. Experimental Evidence
+## 11. Experimental Results
+
+### 11.1 Access Control Correctness
+
+The pilot results evaluate whether the returned academic records match the expected record-level access requirements.
+
+| Setup | Matching Outcomes | Mismatching Outcomes | Matching Rate |
+|-------|------------------:|---------------------:|--------------:|
+| A | 2 | 10 | 16.67% |
+| B | 12 | 0 | 100% |
+| C | 2 | 10 | 16.67% |
+| D | 12 | 0 | 100% |
+
+Both hybrid configurations matched all twelve expected pilot outcomes.
+
+The baseline mismatches demonstrate the limitations of RBAC-only configurations when evaluated against the specified record-level access requirements.
+
+These results demonstrate access control correctness for the tested scenarios rather than complete database security.
+
+Detailed results:
+
+[Pilot Results](results/final-summary/pilot.csv)
+
+### 11.2 Performance Overhead
+
+Performance overhead is calculated for matched P01 workloads using:
+
+```text
+Overhead (%) = ((Hybrid Mean Latency - Baseline Mean Latency)
+                / Baseline Mean Latency) * 100
+```
+
+| Dataset | Identity | PostgreSQL Overhead | MongoDB Overhead |
+|---------|----------|--------------------:|-----------------:|
+| 1000 | L001 | 71.803% | 90.696% |
+| 1000 | S00001 | -25.024% | -24.894% |
+| 10000 | L001 | -16.086% | 51.671% |
+| 10000 | S00001 | -42.319% | 621.753% |
+| 50000 | L001 | -4.402% | 525.323% |
+| 50000 | S00001 | -25.000% | 27.644% |
+
+Positive values indicate higher observed mean latency under the hybrid configuration.
+
+Negative values indicate lower observed mean latency under the hybrid configuration.
+
+Negative overhead should not be interpreted as conclusive evidence that hybrid access control inherently improves query performance.
+
+Detailed results:
+
+- [Latency Summary](results/final-summary/latency.csv)
+- [Lookup Overhead](results/final-summary/lookup-overhead.csv)
+
+### 11.3 Performance Visualisations
+
+#### Lecturer Single-Record Lookup (P01)
+
+![Lecturer P01](results/final-summary/L001-P01.png)
+
+#### Lecturer Accessible Record List (P02)
+
+![Lecturer P02](results/final-summary/L001-P02.png)
+
+#### Student Single-Record Lookup (P01)
+
+![Student P01](results/final-summary/S00001-P01.png)
+
+#### Student Accessible Record List (P02)
+
+![Student P02](results/final-summary/S00001-P02.png)
+
+### 11.4 Interpretation of Performance Results
+
+The PostgreSQL and MongoDB hybrid configurations exhibit different observed performance overhead across dataset sizes and user identities.
+
+P02 latency must be interpreted alongside returned record counts because the baseline and hybrid configurations may return different numbers of records.
+
+Differences in returned record counts prevent P02 latency differences from being attributed solely to the computational overhead of the access control mechanism.
+
+## 12. Experimental Environment
+
+The actual experimental environment information is documented in:
+
+[Experimental Environment](docs/environment.csv)
+
+| Component | PostgreSQL Environment | MongoDB Environment |
+|-----------|------------------------|---------------------|
+| Processor | AMD Ryzen 7 9700X | Intel Core i7-12650H |
+| RAM | 32 GB | 16 GB |
+| Operating System | Windows 11 Pro | Windows 11 Home |
+| Database Version | PostgreSQL 17.12 | MongoDB 8.0.38 |
+| Python Version | 3.10.22 | 3.12.4 |
+| Database Driver | psycopg 3.3.10 | PyMongo 4.20.3 |
+| Installation | Native Windows | Native Windows |
+| Docker | Not used | Not used |
+
+Additional information regarding indexes, execution order and configuration-specific details is recorded in the environment documentation.
+
+## 13. Experimental Evidence
 
 Experimental screenshots and supporting evidence are stored in:
 
@@ -309,58 +576,236 @@ Experimental screenshots and supporting evidence are stored in:
 evidence/
 ```
 
-The evidence index is located at:
+The central evidence index is available in:
 
-```text
-evidence/index.csv
-```
+[Evidence Index](evidence/index.csv)
 
-The index documents screenshot paths, capture timestamps, Git revisions, experimental configurations, workloads, associated result files and report references where available.
+The evidence index records:
 
-Final comparative evidence is stored in:
+- Screenshot paths
+- Capture timestamps and time zones
+- Git revisions, where verified or identified as inferred
+- Experimental configurations
+- Dataset sizes
+- Authenticated identities
+- Test cases and workloads
+- Associated raw or summary results
+- Research report references
+- Supporting notes
+
+### 13.1 Final Comparative Evidence
+
+Final comparative screenshots are stored in:
 
 ```text
 evidence/comparison/final/
 ```
 
-Base-paper reproduction notes are available in:
+These screenshots document:
+
+- Experimental coverage
+- Query latency
+- Performance overhead
+- Comparative performance graphs
+- PostgreSQL policy ablation
+- MongoDB analysis execution
+- Evidence index validation
+
+During final evidence validation:
+
+- 155 evidence index entries were checked.
+- All referenced screenshot paths existed.
+- No duplicate screenshot paths were identified.
+- All 11 final comparative screenshots were present.
+
+### 13.2 Base-Paper Reproduction
+
+Supplementary base-paper reproduction evidence is stored in:
 
 ```text
-evidence/base_paper_reproduction/reproduction_notes.md
+evidence/base_paper_reproduction/
 ```
 
-## 11. Experimental Environment and Limitations
+Supporting documentation:
 
-The experimental environment information is recorded in:
+[Base-Paper Reproduction Notes](evidence/base_paper_reproduction/reproduction_notes.md)
 
-```text
-docs/environment.csv
+The base-paper reproduction experiments are supplementary and are not included in the 1,488 main experimental observations.
+
+## 14. Final Experimental Validation
+
+Final experimental validation was conducted to verify the completeness, consistency and reproducibility of the experimental results.
+
+Dataset generation and comparative analysis were reproduced in separate temporary directories to preserve the original committed experimental outputs.
+
+### 14.1 Validation Results
+
+| Validation Procedure | Result |
+|----------------------|--------|
+| Synthetic dataset regeneration | Passed |
+| Dataset manifest comparison | Matched |
+| Planned experimental observations | 1,488 |
+| Recorded experimental observations | 1,488 |
+| Missing experimental observations | 0 |
+| MongoDB comparative analysis reproduction | Passed |
+| Combined comparative analysis reproduction | Passed |
+| Regenerated CSV summary comparisons | 8/8 matched |
+| Missing indexed screenshots | 0 |
+| Duplicate indexed screenshot paths | 0 |
+| Final comparative screenshots | 11/11 present |
+
+### 14.2 Regenerated Summary Tables
+
+The following regenerated CSV tables matched their corresponding committed tables.
+
+| Directory | File | Result |
+|-----------|------|--------|
+| final-summary | coverage.csv | MATCH |
+| final-summary | pilot.csv | MATCH |
+| final-summary | latency.csv | MATCH |
+| final-summary | lookup-overhead.csv | MATCH |
+| mongodb-summary | coverage.csv | MATCH |
+| mongodb-summary | pilot.csv | MATCH |
+| mongodb-summary | latency.csv | MATCH |
+| mongodb-summary | lookup-overhead.csv | MATCH |
+
+These validation results demonstrate the reproducibility of the comparative analysis using the existing raw experimental observations.
+
+They do not represent an independent rerun of the original database performance benchmarks.
+
+## 15. Research Limitations
+
+The following limitations should be considered when interpreting the experimental findings.
+
+### 15.1 Different Experimental Environments
+
+PostgreSQL and MongoDB were evaluated using different hardware and software environments.
+
+Consequently, absolute cross-database latency comparisons are interpreted descriptively rather than as controlled measurements of inherent database engine performance.
+
+Greater emphasis is placed on within-database comparisons between baseline and hybrid configurations.
+
+### 15.2 Different Returned Record Counts
+
+Baseline and hybrid list queries may return different numbers of academic records.
+
+Therefore, P02 query latency must be interpreted alongside returned record counts and access control correctness.
+
+### 15.3 Measurement Variability
+
+Query latency may be influenced by system scheduling, caching, database execution behaviour and other environmental factors.
+
+Negative performance overhead does not establish that hybrid access control inherently improves query performance.
+
+### 15.4 Scope of Security Evaluation
+
+The pilot experiments evaluate predefined access control scenarios involving university academic records.
+
+Successful pilot outcomes demonstrate correctness within the tested scenarios but do not establish complete protection against all possible database security threats.
+
+### 15.5 Synthetic Dataset Limitations
+
+The experiments use synthetic university datasets rather than production university databases.
+
+The findings may not fully represent the complexity, workload distribution and operational requirements of real-world university information systems.
+
+## 16. Reproducibility Instructions
+
+### 16.1 Complete Experimental Reproduction
+
+1. Clone the repository.
+2. Install the required software and Python packages.
+3. Generate and validate the synthetic datasets.
+4. Configure PostgreSQL according to its execution guide.
+5. Configure MongoDB according to its execution guide.
+6. Load the appropriate experimental dataset.
+7. Configure the required access control model.
+8. Authenticate using the required test identity.
+9. Execute the pilot and performance benchmarks.
+10. Verify experimental coverage.
+11. Generate comparative analysis tables and graphs.
+12. Review the experimental evidence.
+
+Use a separate reproduction copy or preserve the original raw results before executing additional benchmark batches.
+
+### 16.2 Reproduce Existing Comparative Results
+
+To reproduce only the comparative analysis, PostgreSQL and MongoDB installations are not required.
+
+Clone the repository:
+
+```bash
+git clone https://github.com/phaikgee06-ux/HybridUniversityAccessControl.git
 ```
 
-Hardware specifications, operating systems, database versions, Python versions, driver versions, resource allocations, indexes and execution order should be recorded for the actual benchmark environments.
+Enter the repository:
 
-Where experimental environments differ, absolute cross-database latency should be interpreted descriptively rather than as a controlled comparison of inherent database engine performance.
+```bash
+cd HybridUniversityAccessControl
+```
 
-Baseline and hybrid list queries may return different numbers of records because the hybrid configurations enforce record-level access restrictions. Therefore, P02 latency should be interpreted alongside returned record counts and access control correctness.
+Install the analysis packages:
 
-Pilot outcomes demonstrate correctness for the tested access control scenarios rather than proving complete database security.
+```bash
+python -m pip install pandas matplotlib
+```
 
-## 12. Reproducibility
+Generate MongoDB summary results:
 
-To reproduce the experimental workflow:
+```bash
+python visualisations/member3_summary.py mongo
+```
 
-1. Install the required software and Python dependencies.
-2. Generate and validate the shared datasets.
-3. Configure PostgreSQL and MongoDB according to their implementation instructions.
-4. Load the appropriate experimental dataset.
-5. Configure the required access control model and authenticated test identity.
-6. Execute the pilot and performance benchmarks.
-7. Verify the completeness of the raw observations.
-8. Generate the comparative analysis tables and graphs.
-9. Review the experimental evidence and environment documentation.
-
-To reproduce only the comparative analysis using existing results, execute:
+Generate combined comparative results:
 
 ```bash
 python visualisations/member3_summary.py both
 ```
+
+Verify that the analysis accounts for:
+
+```text
+Pilot observations: 48
+Performance observations: 1440
+Total observations: 1488
+```
+
+Compare the regenerated CSV summary tables with the original committed results.
+
+## 17. Project Status
+
+The following experimental components have been completed:
+
+- [x] Synthetic dataset generation
+- [x] Dataset validation
+- [x] PostgreSQL baseline implementation
+- [x] PostgreSQL hybrid implementation
+- [x] MongoDB baseline implementation
+- [x] MongoDB hybrid implementation
+- [x] Pilot access control testing
+- [x] Performance benchmarking
+- [x] PostgreSQL policy ablation analysis
+- [x] MongoDB comparative analysis
+- [x] Combined comparative analysis
+- [x] Performance visualisations
+- [x] Experimental coverage validation
+- [x] Dataset reproducibility verification
+- [x] Comparative analysis reproducibility verification
+- [x] Experimental environment documentation
+- [x] Final evidence index validation
+
+The main experimental workflow and comparative analysis validation are complete.
+
+## 18. Conclusion
+
+This project demonstrates the application of hybrid role-based and record-level access control in PostgreSQL and MongoDB for university academic records.
+
+Both hybrid configurations improved access control correctness within the evaluated pilot scenarios compared with their corresponding RBAC-only configurations.
+
+The performance results demonstrate that the observed cost of record-level access control varies according to database implementation, dataset size, user identity and workload.
+
+The completed experimental framework, raw observations, analysis scripts, supporting evidence and reproducibility validation provide a foundation for evaluating the effectiveness and limitations of the proposed hybrid access control model.
+
+## 19. Licence
+
+Refer to the [LICENSE](LICENSE) file for licensing information.
