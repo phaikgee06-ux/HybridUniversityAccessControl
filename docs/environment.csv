@@ -1,5 +1,5 @@
 configuration,dataset,machine,os,db_version,python_version,driver_version,docker_cpu,docker_ram,indexes,run_order,notes
 A,pilot/1000/10000/50000,,,,,,,,,,Awaiting Member 1 confirmation of actual benchmark environment
 B,pilot/1000/10000/50000,,,,,,,,,,Awaiting Member 1 confirmation of actual benchmark environment
-C,pilot/1000/10000/50000,,,,,,,,,,Awaiting Member 2 confirmation of actual benchmark environment
-D,pilot/1000/10000/50000,,,,,,,,,,Awaiting Member 2 confirmation of actual benchmark environment
+C,pilot/1000/10000/50000,"MSI Cyborg 15 A12VF, Intel Core i7-12650H, 16 GB RAM, Kingston NVMe SSD",Windows 11 Home Single Language (64-bit),MongoDB 8.0.38,3.12.4,PyMongo 4.20.3,N/A,N/A,"_id_ (default), record_id_1 (unique), student_id_1_course_id_1 (compound unique), student_id_1, course_id_1",Second (documented completion order),"Native Windows installation without Docker, mongosh 2.14.3, RBAC only"
+D,pilot/1000/10000/50000,"MSI Cyborg 15 A12VF, Intel Core i7-12650H, 16 GB RAM, Kingston NVMe SSD",Windows 11 Home Single Language (64-bit),MongoDB 8.0.38,3.12.4,PyMongo 4.20.3,N/A,N/A,"_id_ (default), record_id_1 (unique), student_id_1_course_id_1 (compound unique), student_id_1, course_id_1",First (documented completion order),"Native Windows installation without Docker, mongosh 2.14.3, Hybrid RBAC with role-aware views"
