@@ -1,10 +1,9 @@
 # Reproduction and Experiment Notes (PostgreSQL)
 
 SEG2102 Final Assessment – Hybrid RBAC + record-level access control for a university database.
-Part 1: reproduction of the base paper's PostgreSQL experiments. Part 2: PostgreSQL Setup A (RBAC only) and Setup B (RBAC + Row-Level Security).
+Part 1: reproduction of the base paper's PostgreSQL experiments. 
+Part 2: PostgreSQL Setup A (RBAC only) and Setup B (RBAC + Row-Level Security).
 All numbers below are computed from the CSV files produced by these runs. Passwords are not recorded here.
-
----
 
 ## Machine and software
 
