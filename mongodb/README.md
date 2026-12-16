@@ -228,5 +228,6 @@ To analyse the existing results without connecting to MongoDB, run from the root
 python -m pip install pandas matplotlib
 python visualisations\member3_summary.py mongo
 ```
+Screenshot capture times were estimated using the Windows creation timestamps of the original auto-saved screenshots. The code_commit field references the corresponding screenshot commit. The exact code revisions used during execution could not be independently verified.
 
 Review [MongoDB summaries](../results/mongodb-summary/), [manual query evidence](../evidence/mongodb/), [benchmark screenshots](../evidence/benchmarks/mongodb/) and the [evidence index](../evidence/index.csv). Record the actual capture time, code revision and result path when collecting new evidence.
