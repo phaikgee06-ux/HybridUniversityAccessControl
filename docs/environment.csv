@@ -1,1 +1,5 @@
 configuration,dataset,machine,os,db_version,python_version,driver_version,docker_cpu,docker_ram,indexes,run_order,notes
+A,pilot/1000/10000/50000,,,,,,,,,,Awaiting Member 1 confirmation of actual benchmark environment
+B,pilot/1000/10000/50000,,,,,,,,,,Awaiting Member 1 confirmation of actual benchmark environment
+C,pilot/1000/10000/50000,,,,,,,,,,Awaiting Member 2 confirmation of actual benchmark environment
+D,pilot/1000/10000/50000,,,,,,,,,,Awaiting Member 2 confirmation of actual benchmark environment
