@@ -163,7 +163,7 @@ Before executing a benchmark, ensure that the correct dataset, access control co
 
 Select the appropriate MongoDB collection or view according to the experimental configuration.
 
-Detailed MongoDB setup, dataset loading, authentication and configuration-switching instructions are pending confirmation from the MongoDB implementation member.
+Follow the [MongoDB execution guide](mongodb/README.md) for setup, dataset loading, authentication and switching between Setups C and D.
 
 ## 8. Common Benchmarking Framework
 
